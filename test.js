@@ -1,0 +1,10 @@
+const R = require('./rechnen.js'), K = require('./gemeinsam/kit.js'), X = require('./daten.js'); let f = 0; const ok = (n, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) { f++; console.log('FEHLER', n, a, 'statt', b) } };
+const p = (paket, klasse, zustand, innen = false, keramik = false) => { const q = R.preis({ paket, klasse, zustand, innen, keramik }); return [q.von, q.bis, q.tage, +q.std.toFixed(1)] }, M = s => R.lies([...s].map(a => 'haube-' + a + '-20-50'));
+ok('1', p('glatt', 'klein', 2), [350, 400, 1, 8.1]); ok('2', p('bis', 'gross', 3, true, true), [1470, 1690, 5, 28.3]); ok('3', p('klar', 'suv', 1), [250, 280, 1, 6.5]); ok('min', p('klar', 'klein', 4), [170, 200, 1, 4.5]); ok('max', p('bis', 'suv', 4, true, true), [1750, 2010, 5, 34.1]);
+ok('Zustand', ['', 'f', 'n', 'nk', 'k', 'kkk', 'nkkkk', 'd'].map(s => R.zustand(M(s))), [1, 1, 2, 3, 3, 4, 4, 1]);
+ok('Rat', [['n', 'verkauf'], ['nkk', 'behalten'], ['ff', 'leasing'], ['nkkk', 'behalten', true], ['kkk', 'verkauf'], ['d', 'behalten'], ['', 'behalten'], ['n', 'behalten'], ['dn', 'behalten']].map(([m, z, t]) => R.rat(M(m), z, t)[0]), ['glatt', 'bis', 'klar', 'klar', 'glatt', 'delle', 'klar', 'glatt', 'glatt']);
+for (const m of ['', 'n', 'k', 'kkk', 'f']) for (const z in X.ZIEL) { const r = R.rat(M(m), z, false)[0]; ok('verkauf ohne Keramik', !!R.sperre('keramik', r, z, false), z === 'verkauf' || r === 'klar'); ok('matt', !!R.sperre('bis', r, z, true) && !!R.sperre('keramik', 'bis', z, true), true) }
+ok('kaputte Marken', R.lies(['x-k-1-1', 'dach-q-1-1', 'dach-k', 'dach-k-500-9']).map(x => [x.x, x.y]), [[50, 50], [99, 9]]);
+for (const n of [1, 2, 3, 5]) { const s = R.starts(n); ok('Tage ' + n, s.length, 3); for (const d of s) { const t = R.ab(d, n), pl = R.platz(d, n); ok('frei', t.every(x => R.offen(x) && !R.belegt(x)[pl]), true) } }
+const alles = JSON.stringify(X); ok('kein Versprechen', /alle Kratzer (verschwinden|gehen)|kratzerfrei|wie neu/i.test(alles), false);
+console.log(f ? f + ' Fehler' : 'Streiflicht: alle Rechnungen stimmen', '|', [1, 2, 3, 5].map(n => n + ' T: ' + R.starts(n).map(K.kurz)).join(' ; '));
